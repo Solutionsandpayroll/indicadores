@@ -74,6 +74,7 @@ const s = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_RO
   const { count: mar25 } = await s.from('entregables').select('*', { count: 'exact', head: true }).eq('anio', 2025).eq('mes', 3);
   const { count: ene25 } = await s.from('entregables').select('*', { count: 'exact', head: true }).eq('anio', 2025).eq('mes', 1);
   const { count: feb25 } = await s.from('entregables').select('*', { count: 'exact', head: true }).eq('anio', 2025).eq('mes', 2);
+  const { count: oct26 } = await s.from('entregables').select('*', { count: 'exact', head: true }).eq('anio', 2026).eq('mes', 10);
   const { count: sep } = await s.from('entregables').select('*', { count: 'exact', head: true }).eq('anio', 2026).eq('mes', 9);
   const { count: ago } = await s.from('entregables').select('*', { count: 'exact', head: true }).eq('anio', 2026).eq('mes', 8);
   const { count: jul } = await s.from('entregables').select('*', { count: 'exact', head: true }).eq('anio', 2026).eq('mes', 7);
@@ -152,6 +153,7 @@ const s = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_RO
   console.log('Junio 2026:', jun);
   console.log('Julio 2026:', jul);
   console.log('Agosto 2026:', ago);
+  console.log('Octubre 2026:', oct26);
   console.log('Septiembre 2026:', sep);
   console.log('Total BD:', total);
 })();

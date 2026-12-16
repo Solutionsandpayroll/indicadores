@@ -38,16 +38,16 @@ const log = (m) => console.log(`[migrate] ${m}`);
 
 /** Mapeo de líderes del JSON que no existen en BD (confirmado por el usuario). */
 const MAPEO_LIDERES = {
-  'tchavarro-L': 'jchavarro',
-  'nvaquiro-L': 'nvaquiro',
-  'mcastiblanco-L': 'mcastiblanco',
-  'ghincapie-L': 'ghincapie',
+  'tchavarro-L': 'jchavarro-L',
   'L-rguacaneme': 'rguacaneme-L',
   'smolina-LN': 'smolina-L',
   'lgarcia-A': 'lgarcia-L',
   'lgarcias-a': 'lgarcia-L',
   'acorredor': 'acorredor-L',
+  'vmartinez': 'smartinez-L',
+  'rarambulo': 'rarambulo-L',
   'wromero-A': 'wromero-L',
+  // ghincapie-L / mcastiblanco-L / nvaquiro-L se resuelven directo en BD (mismo login)
   // 'wromero-L' ahora existe como Líder en la BD (renombrado de wromero-A)
 };
 
@@ -56,14 +56,10 @@ const MAPEO_LIDERES = {
  * ejecutaban entregables. En la BD se crearon cuentas Analista alternas.
  */
 const MAPEO_RESPONSABLES = {
-  'jchavarro': 'jchavarro-A',
-  'nvaquiro': 'nvaquiro-A',
-  'ghincapie': 'ghincapie-A',
-  'mcastiblanco': 'mcastiblanco-A',
-  'gguio': 'gguio-A',
-  'smolina-L': 'smolina-A',
-  'wromero': 'wromero-A',
-  'jcervantes': 'jcervantes-A',
+  'smolina-L': 'smolina',
+  'RICARDO': 'rarambulo',
+  // jchavarro/nvaquiro/ghincapie/mcastiblanco/gguio/wromero/jcervantes se resuelven
+  // directo en BD: al quitarse el sufijo -A, el login legado coincide con el actual
 };
 
 const MES_NUM = {

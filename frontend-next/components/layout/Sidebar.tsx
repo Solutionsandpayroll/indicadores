@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
+import { useEffect } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -31,7 +32,55 @@ const ADMIN_ITEMS = [
   { to: '/dashboard/estatus',           label: 'Estatus',           icon: CheckCircle },
 ]
 
-export default function Sidebar() {
+const ASIDE_STYLE: React.CSSProperties = {
+  background: `
+    linear-gradient(160deg,
+      oklch(20% 0.08 252) 0%,
+      oklch(15% 0.06 252) 60%,
+      oklch(12% 0.05 252) 100%
+    )
+  `,
+  borderRight: '1px solid oklch(100% 0 0 / 5%)',
+}
+
+export default function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const pathname = usePathname()
+
+  // Cerrar el drawer al navegar
+  useEffect(() => { onClose() }, [pathname]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <>
+      {/* Escritorio: siempre visible */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 shrink-0 h-screen relative overflow-hidden" style={ASIDE_STYLE}>
+        <SidebarBody />
+      </aside>
+
+      {/* Móvil: drawer con backdrop */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            className="fixed inset-0 z-50 lg:hidden"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <div className="absolute inset-0" style={{ backgroundColor: 'oklch(0% 0 0 / 55%)' }} onClick={onClose} />
+            <motion.aside
+              className="absolute left-0 top-0 h-full w-64 flex flex-col relative overflow-hidden"
+              style={ASIDE_STYLE}
+              initial={{ x: -280 }} animate={{ x: 0 }} exit={{ x: -280 }}
+              transition={{ type: 'spring', stiffness: 400, damping: 35 }}
+            >
+              <SidebarBody />
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  )
+}
+
+function SidebarBody() {
   const { usuario, logout } = useAuth()
   const router = useRouter()
   const pathname = usePathname()
@@ -42,19 +91,7 @@ export default function Sidebar() {
   }
 
   return (
-    <aside
-      className="flex flex-col w-64 shrink-0 h-screen relative overflow-hidden"
-      style={{
-        background: `
-          linear-gradient(160deg,
-            oklch(20% 0.08 252) 0%,
-            oklch(15% 0.06 252) 60%,
-            oklch(12% 0.05 252) 100%
-          )
-        `,
-        borderRight: '1px solid oklch(100% 0 0 / 5%)',
-      }}
-    >
+    <>
       {/* Orbe decorativo de fondo — sutil, no el centro */}
       <div
         className="pointer-events-none absolute -top-20 -right-16 w-64 h-64 rounded-full opacity-20"
@@ -99,7 +136,7 @@ export default function Sidebar() {
             </div>
             {ADMIN_ITEMS.map(({ to, label, icon: Icon }) => {
               const isActive = pathname.startsWith(to)
-              return <NavItem key={to} to={to} label={label} icon={Icon} isActive={isActive} />
+              return <NavItem key={to} label={label} to={to} icon={Icon} isActive={isActive} />
             })}
           </>
         )}
@@ -139,7 +176,7 @@ export default function Sidebar() {
           </button>
         </motion.div>
       </div>
-    </aside>
+    </>
   )
 }
 

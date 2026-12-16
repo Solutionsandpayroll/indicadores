@@ -18,8 +18,8 @@ function loadEnv() {
 loadEnv();
 const s = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
 
-const MAPEO_LIDERES = { 'tchavarro-L': 'jchavarro', 'nvaquiro-L': 'nvaquiro', 'mcastiblanco-L': 'mcastiblanco', 'ghincapie-L': 'ghincapie', 'L-rguacaneme': 'rguacaneme-L', 'smolina-LN': 'smolina-L', 'lgarcia-A': 'lgarcia-L', 'lgarcias-a': 'lgarcia-L', 'acorredor': 'acorredor-L', 'wromero-A': 'wromero-L' };
-const MAPEO_RESPONSABLES = { 'jchavarro': 'jchavarro-A', 'nvaquiro': 'nvaquiro-A', 'ghincapie': 'ghincapie-A', 'mcastiblanco': 'mcastiblanco-A', 'gguio': 'gguio-A', 'smolina-L': 'smolina-A', 'wromero': 'wromero-A', 'jcervantes': 'jcervantes-A' };
+const MAPEO_LIDERES = { 'tchavarro-L': 'jchavarro-L', 'L-rguacaneme': 'rguacaneme-L', 'smolina-LN': 'smolina-L', 'lgarcia-A': 'lgarcia-L', 'lgarcias-a': 'lgarcia-L', 'acorredor': 'acorredor-L', 'vmartinez': 'smartinez-L', 'rarambulo': 'rarambulo-L', 'wromero-A': 'wromero-L' };
+const MAPEO_RESPONSABLES = { 'smolina-L': 'smolina', 'RICARDO': 'rarambulo' };
 
 (async () => {
   const { data: usuarios } = await s.from('usuarios').select('id, usuario, nombre, rol');
