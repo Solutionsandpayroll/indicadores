@@ -11,6 +11,7 @@ interface UsuarioSession {
   cargo_id: number
   grupo_id: number | null
   rol: string
+  password_personal?: boolean
 }
 
 interface AuthContextValue {
@@ -19,6 +20,7 @@ interface AuthContextValue {
   hydrated: boolean
   login: (usuario: string, contrasena: string) => Promise<void>
   logout: () => void
+  marcarPasswordPersonal: () => void
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -51,8 +53,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUsuario(null)
   }, [])
 
+  const marcarPasswordPersonal = useCallback(() => {
+    setUsuario((u) => {
+      if (!u) return u
+      const next = { ...u, password_personal: true }
+      localStorage.setItem('usuario', JSON.stringify(next))
+      return next
+    })
+  }, [])
+
   return (
-    <AuthContext.Provider value={{ usuario, isAuthenticated: !!usuario, hydrated, login, logout }}>
+    <AuthContext.Provider value={{ usuario, isAuthenticated: !!usuario, hydrated, login, logout, marcarPasswordPersonal }}>
       {children}
     </AuthContext.Provider>
   )

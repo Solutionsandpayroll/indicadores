@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, UnauthorizedException, InternalServerErrorException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { SupabaseService } from '../supabase/supabase.service';
@@ -14,7 +14,7 @@ export class AuthService {
   async login(dto: LoginDto) {
     const { data, error } = await this.supabase.db
       .from('usuarios')
-      .select('id, usuario, contrasena, nombre, es_admin, cargo_id, grupo_id, activo, rol')
+      .select('id, usuario, contrasena, nombre, es_admin, cargo_id, grupo_id, activo, rol, password_personal')
       .eq('usuario', dto.usuario)
       .single();
 
@@ -36,6 +36,7 @@ export class AuthService {
 
     return {
       access_token: this.jwt.sign(payload),
+      requiere_cambio_password: !data.password_personal,
       usuario: {
         id: data.id,
         usuario: data.usuario,
@@ -44,7 +45,19 @@ export class AuthService {
         cargo_id: data.cargo_id,
         grupo_id: data.grupo_id,
         rol: data.rol,
+        password_personal: !!data.password_personal,
       },
     };
+  }
+
+  /** Primer ingreso: reemplaza la contraseña general por una personal y libera el flag. */
+  async cambiarPassword(usuarioId: number, nueva: string) {
+    const hash = await bcrypt.hash(nueva, 10);
+    const { error } = await this.supabase.db
+      .from('usuarios')
+      .update({ contrasena: hash, password_personal: true })
+      .eq('id', usuarioId);
+    if (error) throw new InternalServerErrorException(error.message);
+    return { message: 'Contraseña personal creada' };
   }
 }
