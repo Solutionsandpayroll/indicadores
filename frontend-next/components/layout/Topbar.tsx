@@ -15,6 +15,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/dashboard/quejas': 'Quejas',
   '/dashboard/otras-variables': 'Otras Variables',
   '/dashboard/salario-variable': 'Salario Variable',
+  '/dashboard/guia': 'Guía de Uso',
   '/dashboard/usuarios': 'Usuarios',
   '/dashboard/estatus': 'Estatus',
 }

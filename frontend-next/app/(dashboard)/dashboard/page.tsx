@@ -1,11 +1,11 @@
 'use client'
 
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import {
-  ClipboardList, Clock, CheckCircle2, Package, ChevronRight, AlertTriangle,
+  ClipboardList, Clock, CheckCircle2, Package, ChevronRight, AlertTriangle, BookOpen, X,
 } from 'lucide-react'
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts'
 import { api } from '@/lib/api'
@@ -89,6 +89,16 @@ export default function HomePage() {
   const [anio, setAnio] = useState(AHORA.getFullYear())
   const [mes, setMes] = useState('')
 
+  // Banner de la Guía: visible hasta que el usuario la abre por primera vez
+  const [mostrarBanner, setMostrarBanner] = useState(false)
+  useEffect(() => {
+    if (!localStorage.getItem('guia_vista')) setMostrarBanner(true)
+  }, [])
+  function abrirGuia() {
+    localStorage.setItem('guia_vista', '1')
+    router.push('/dashboard/guia')
+  }
+
   const qs = mes ? `anio=${anio}&mes=${mes}` : `anio=${anio}`
   const periodoLabel = mes ? `${MESES[Number(mes) - 1]} ${anio}` : `Año ${anio}`
 
@@ -167,6 +177,39 @@ export default function HomePage() {
 
   return (
     <div className="max-w-6xl space-y-6">
+      {mostrarBanner && (
+        <motion.div
+          initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: easeOut }}
+          className="relative rounded-2xl p-5 flex flex-wrap items-center gap-4"
+          style={{
+            background: 'linear-gradient(120deg, oklch(30% 0.10 262) 0%, oklch(22% 0.07 262) 100%)',
+            border: '1px solid oklch(100% 0 0 / 8%)',
+          }}
+        >
+          <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
+            style={{ backgroundColor: 'oklch(100% 0 0 / 10%)', color: 'oklch(80% 0.12 250)' }}>
+            <BookOpen size={20} />
+          </div>
+          <div className="flex-1 min-w-52">
+            <p className="text-sm font-bold text-white">¿Primera vez en la plataforma?</p>
+            <p className="text-xs mt-0.5" style={{ color: 'oklch(100% 0 0 / 60%)' }}>
+              Revisá la <strong style={{ color: 'oklch(100% 0 0 / 85%)' }}>Guía de Uso</strong> para conocer las funcionalidades: cómo registrar y aprobar entregables, qué significa cada estado y cómo se calcula tu salario variable.
+            </p>
+          </div>
+          <button onClick={abrirGuia}
+            className="px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-transform hover:scale-[1.03]"
+            style={{ backgroundColor: 'white', color: 'oklch(30% 0.10 262)' }}>
+            Abrir guía
+          </button>
+          <button onClick={() => { localStorage.setItem('guia_vista', '1'); setMostrarBanner(false) }}
+            aria-label="Ocultar"
+            className="absolute top-3 right-3 p-1.5 rounded-lg cursor-pointer hover:bg-white/10 transition-colors"
+            style={{ color: 'oklch(100% 0 0 / 45%)' }}>
+            <X size={14} />
+          </button>
+        </motion.div>
+      )}
+
       {/* Header + selector de período */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>

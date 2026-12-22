@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   LayoutDashboard, Users, Building2, Package,
   BarChart2, SlidersHorizontal,
-  UserCog, LogOut, CheckCircle, FileText, ChevronRight, Tags, DollarSign, MessageSquareWarning,
+  UserCog, LogOut, CheckCircle, FileText, ChevronRight, Tags, DollarSign, MessageSquareWarning, BookOpen,
 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { cn } from '@/lib/cn'
@@ -25,6 +25,7 @@ const NAV_BASE = [
   { to: '/dashboard/quejas',          label: 'Quejas',          icon: MessageSquareWarning, roles: ['Admin'] },
   { to: '/dashboard/otras-variables', label: 'Otras Variables', icon: SlidersHorizontal, roles: ['Admin'] },
   { to: '/dashboard/salario-variable', label: 'Salario Variable', icon: DollarSign },
+  { to: '/dashboard/guia', label: 'Guía de Uso', icon: BookOpen, badge: 'Nuevo' },
 ]
 
 const ADMIN_ITEMS = [
@@ -122,9 +123,9 @@ function SidebarBody() {
 
       {/* Navegación */}
       <nav className="flex-1 overflow-y-auto px-3 py-4 flex flex-col gap-0.5 relative">
-        {NAV_BASE.filter((i) => !i.roles || i.roles.includes(usuario?.rol ?? '')).map(({ to, label, icon: Icon, exact }) => {
+        {NAV_BASE.filter((i) => !i.roles || i.roles.includes(usuario?.rol ?? '')).map(({ to, label, icon: Icon, exact, badge }) => {
           const isActive = exact ? pathname === to : pathname.startsWith(to)
-          return <NavItem key={`${to}-${label}`} to={to} label={label} icon={Icon} isActive={isActive} />
+          return <NavItem key={`${to}-${label}`} to={to} label={label} icon={Icon} isActive={isActive} badge={badge} />
         })}
 
         {usuario?.es_admin && (
@@ -180,7 +181,7 @@ function SidebarBody() {
   )
 }
 
-function NavItem({ to, label, icon: Icon, isActive }: { to: string; label: string; icon: React.ElementType; isActive: boolean }) {
+function NavItem({ to, label, icon: Icon, isActive, badge }: { to: string; label: string; icon: React.ElementType; isActive: boolean; badge?: string }) {
   return (
     <Link href={to} className="group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 outline-none"
       style={{ color: isActive ? 'white' : 'oklch(100% 0 0 / 50%)' }}
@@ -219,6 +220,13 @@ function NavItem({ to, label, icon: Icon, isActive }: { to: string; label: strin
       </motion.div>
 
       <span className="relative flex-1 truncate" style={{ letterSpacing: '-0.02em' }}>{label}</span>
+
+      {badge && (
+        <span className="relative text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md"
+          style={{ backgroundColor: 'oklch(70% 0.16 65)', color: 'oklch(20% 0.04 65)' }}>
+          {badge}
+        </span>
+      )}
 
       {isActive && (
         <motion.div
