@@ -1,98 +1,45 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Backend — API del Sistema de Indicadores
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API REST construida con **NestJS 11 + TypeScript**. Expone todo el dominio (entregables, clientes, salario variable, quejas, autenticación) bajo el prefijo `/api`. La base de datos es **Supabase (PostgreSQL)** consumida vía `supabase-js` con la `service_role` key (bypasea RLS; la autenticación y el scope por rol los aplica esta API).
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Ver el README de la raíz del repositorio para el contexto completo y las reglas de negocio.
 
-## Description
-
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
+## Comandos
 
 ```bash
-$ npm install
+npm install
+cp .env.example .env      # completar SUPABASE_URL, SERVICE_ROLE_KEY, JWT_SECRET, FRONTEND_URL, PORT
+npm run start:dev         # desarrollo con watch (http://localhost:3000/api)
+npm run build && npm run start:prod   # producción (node dist/main)
 ```
 
-## Compile and run the project
+## Variables de entorno
 
-```bash
-# development
-$ npm run start
+| Variable | Descripción |
+|---|---|
+| `PORT` | Puerto HTTP (def. 3000) |
+| `FRONTEND_URL` | Origen permitido por CORS (URL pública del frontend, sin `/api`) |
+| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | Credenciales del proyecto Supabase |
+| `JWT_SECRET` | Secreto de firma de tokens |
+| `JWT_EXPIRES_IN` | Vigencia del token (def. 8h) |
 
-# watch mode
-$ npm run start:dev
+## Estructura (`src/`)
 
-# production mode
-$ npm run start:prod
+```
+auth/            Login, JWT (passport), guard de roles, cambio de contraseña personal
+common/          BaseService/BaseController genéricos, guardas compartidas
+supabase/        Inicialización del cliente (transport ws) + migraciones SQL
+modules/
+  entregables/         Buscar/crear/editar/seguimiento/errores/historial + cálculo de cumplimiento
+  entregable-tipos/    Catálogo de conceptos por cliente+indicador
+  clientes/            CRUD, accesibles, asignados, "mis clientes" y resumen por período
+  usuarios/ grupos/ estatus/ indicadores/ quejas/ otras-variables/
+  salario-variable-admin/  Config, valores, casos, Cumplimiento y Resultados de pago
 ```
 
-## Run tests
+## Reglas clave del código
 
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+- `buscar()` de entregables es el único lector: aplica filtros server-side (año/mes/cliente/…) y **scope por rol** (analista: lo suyo; líder: lidera ∪ ejecuta; admin: todo).
+- El cumplimiento (puntualidad/exactitud, impacto variable, errores) se calcula en vivo — no se persiste.
+- Los resultados de salario variable se calculan en vivo desde el cumplimiento; no se guardan.
+- Escrituras sensibles protegidas con `@Roles(...)` + guards; los campos marcados `@Exclude()` nunca se serializan hacia afuera.
